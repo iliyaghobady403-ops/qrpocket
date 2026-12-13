@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QRPocket — Free Offline QR Wallet for Wi-Fi, Contact & Social Cards (PWA)</title>
+<meta name="description" content="QRPocket is a free, open-source, 100% offline QR code wallet PWA. Make Wi-Fi auto-join QR, vCard contact, Telegram, Instagram, WhatsApp and emergency ICE cards, swipe them full-screen, and PIN-lock private cards with AES-256. No app store, no ads, no tracking.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QRPocket">
+<meta property="og:title" content="QRPocket — offline QR wallet in your browser">
+<meta property="og:description" content="Wi-Fi, contact, social & emergency QR cards. Apple-Wallet feel, PIN-locked, 100% offline. Install from the browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://iliyaghobady403-ops.github.io/qrpocket/">
+<meta property="og:image" content="https://iliyaghobady403-ops.github.io/qrpocket/docs/screenshots/mobile-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="qyyur (https://t.me/qyyur)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="icon.svg" alt="">
+  <h1>QRPocket</h1>
+  <span class="pill live">● Offline</span>
+  <span class="sp"></span>
+  <button class="iconbtn" id="installBtn" hidden title="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+</header>
+<main>
+  <section class="panel on" id="p-wallet">
+    <div class="deck" id="deck"></div>
+    <div class="dots" id="dots"></div>
+    <div class="row actions">
+      <button class="btn primary grow" id="showBtn">⤢ Show full-screen</button>
+      <button class="btn" id="shareBtn" title="Share">Share</button>
+      <button class="btn" id="moreBtn" title="More">•••</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Your cards</h2>
+      <div id="list"></div>
+    </div>
+    <p class="credit">100% on-device · Created by <a href="https://t.me/qyyur" target="_blank" rel="noopener">@qyyur</a></p>
+  </section>
+
+  <section class="panel" id="p-add">
+    <div class="desk2">
+      <div class="card">
+        <h2 id="formTitle">New card</h2>
+        <div class="types" id="types"></div>
+        <label class="f">Card title</label>
+        <input id="fTitle" placeholder="e.g. Home Wi-Fi">
+        <div id="fields"></div>
+        <label class="f">Color</label>
+        <div class="swatches" id="swatches"></div>
+        <label class="row small" style="margin-top:14px;gap:8px"><input type="checkbox" id="fPrivate"> 🔒 Private — encrypt with my PIN (AES-256)</label>
+        <div class="row" style="margin-top:14px">
+          <button class="btn ghost" id="cancelEdit" hidden>Cancel</button>
+          <button class="btn primary grow" id="saveCard">Save card</button>
+        </div>
+      </div>
+      <div class="card preview-card">
+        <h2>Live preview</h2>
+        <div class="qr-tile" id="preview"></div>
+        <p class="small dim mono payload" id="payload"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-vault">
+    <div class="card">
+      <h2>PIN lock</h2>
+      <p class="muted small" id="vaultStatus"></p>
+      <div class="row wrap">
+        <button class="btn" id="unlockBtn">Unlock private cards</button>
+        <button class="btn" id="lockNowBtn">Lock now</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Encrypted backup</h2>
+      <p class="muted small">Export every card (public + private) into one AES-256-GCM encrypted <span class="mono">.json</span> file. Restore it on any phone — no account, no cloud.</p>
+      <div class="row wrap">
+        <button class="btn primary" id="exportBtn">Export backup</button>
+        <label class="btn" for="importFile">Import backup</label>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Danger zone</h2>
+      <div class="row wrap">
+        <button class="btn" id="demoBtn">Restore demo deck</button>
+        <button class="btn danger" id="wipeBtn">Erase everything</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-about">
+    <div class="card">
+      <h3>QRPocket</h3>
+      <p class="muted">A pocket wallet of scannable QR cards: share Wi-Fi without spelling the password, hand out your contact or Telegram in one second, and keep an emergency ICE card a paramedic can scan. Everything is generated <b>on your phone</b> — nothing is uploaded, ever.</p>
+      <div class="kv"><span class="muted">QR engine</span><b>Own ISO 18004 encoder, v1–40</b></div>
+      <div class="kv"><span class="muted">Encryption</span><b>PBKDF2 210k + AES-256-GCM</b></div>
+      <div class="kv"><span class="muted">Network</span><b>None after first load</b></div>
+      <div class="kv"><span class="muted">Tracking / ads</span><b>Zero</b></div>
+    </div>
+    <div class="card">
+      <h2>Add to Home Screen</h2>
+      <ol class="steps"><li><b>iPhone (Safari):</b> tap Share ↑ → <i>Add to Home Screen</i>.</li><li><b>Android (Chrome):</b> tap ⋮ → <i>Install app</i>.</li></ol>
+    </div>
+    <p class="credit">Created by <a href="https://t.me/qyyur" target="_blank" rel="noopener">@qyyur</a> · <a href="https://github.com/iliyaghobady403-ops/qrpocket" target="_blank" rel="noopener">Source on GitHub</a> · MIT</p>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button class="on" data-tab="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M7 3h10"/></svg>Wallet</button>
+  <button data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add</button>
+  <button data-tab="vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Vault</button>
+  <button data-tab="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+</nav>
+
+<dialog id="full" class="full">
+  <div class="full-in" id="fullIn">
+    <div class="full-head"><span id="fullTitle"></span><button class="iconbtn light" id="fullClose" aria-label="Close">✕</button></div>
+    <div class="full-qr" id="fullQr"></div>
+    <p class="full-sub" id="fullSub"></p>
+    <p class="full-hint">Swipe ← → for next card · screen kept awake</p>
+  </div>
+</dialog>
+
+<dialog id="pinDlg">
+  <form method="dialog" class="sheet" id="pinForm">
+    <div class="grab"></div>
+    <h3 id="pinTitle">Enter PIN</h3>
+    <p class="muted small" id="pinHint"></p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" minlength="4" placeholder="4+ digits or a passphrase">
+    <div class="row" style="margin-top:14px"><button class="btn ghost grow" value="cancel" formnovalidate>Cancel</button><button class="btn primary grow" value="ok" id="pinOk">OK</button></div>
+  </form>
+</dialog>
+
+<dialog id="moreDlg">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="col" style="display:grid;gap:8px">
+      <button class="btn block" id="dlPng">Download PNG</button>
+      <button class="btn block" id="dlSvg">Download SVG</button>
+      <button class="btn block" id="copyBtn">Copy payload text</button>
+      <button class="btn block" id="editBtn">Edit card</button>
+      <button class="btn block" id="lockBtn">Toggle private (PIN)</button>
+      <button class="btn block danger" id="delBtn">Delete card</button>
+      <button class="btn block ghost" id="moreClose">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
