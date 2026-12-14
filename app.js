@@ -1,10 +1,11 @@
 import { encodeText, toSvg } from "./src/qr.js";
 import { CARD_TYPES, buildPayload } from "./src/payloads.js";
 import { encryptJSON, decryptJSON } from "./src/vault.js";
+import { icon } from "./src/icons.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const COLORS = [["#7c3aed", "#db2777"], ["#0ea5e9", "#22d3ee"], ["#059669", "#84cc16"], ["#ea580c", "#facc15"], ["#e11d48", "#f97316"], ["#334155", "#0f172a"], ["#2563eb", "#7c3aed"], ["#be123c", "#7f1d1d"]];
+const COLORS = [["#c2410c", "#f59e0b"], ["#0ea5e9", "#22d3ee"], ["#059669", "#84cc16"], ["#ea580c", "#facc15"], ["#e11d48", "#f97316"], ["#334155", "#0f172a"], ["#1d4ed8", "#0891b2"], ["#be123c", "#7f1d1d"]];
 const LS_CARDS = "qrpocket.cards.v1", LS_VAULT = "qrpocket.vault.v1";
 const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -63,16 +64,16 @@ function renderWallet() {
     let qr;
     try { qr = qrSvg(c); } catch (e) { qr = '<span style="color:#000">' + esc(e.message) + "</span>"; }
     return '<article class="wcard" data-i="' + i + '" style="background:linear-gradient(145deg,' + a + "," + b + ')">' +
-      '<div class="wt"><div class="em">' + t.emoji + '</div><div><div class="lab">' + esc(t.label) + (c.private ? " · 🔒 private" : "") + '</div><div class="ti">' + esc(c.title) + "</div></div></div>" +
+      '<div class="wt"><div class="em">' + icon(c.type) + '</div><div><div class="lab">' + esc(t.label) + (c.private ? " · private" : "") + '</div><div class="ti">' + esc(c.title) + "</div></div></div>" +
       '<div class="qr-tile" style="margin-top:16px">' + qr + '</div><div class="sub">' + esc(subtitle(c)) + "</div></article>";
   }).join("");
-  if (lockedCount()) html += '<article class="wcard locked" data-locked="1" style="background:linear-gradient(145deg,#27272a,#09090b)"><div class="wt"><div class="em">🔒</div><div><div class="lab">Vault</div><div class="ti">Private cards</div></div></div><div class="qr-tile" style="margin-top:16px">Tap to unlock<br>with your PIN</div><div class="sub">AES-256-GCM encrypted on this device</div></article>';
+  if (lockedCount()) html += '<article class="wcard locked" data-locked="1" style="background:linear-gradient(145deg,#27272a,#09090b)"><div class="wt"><div class="em">' + icon("lock") + '</div><div><div class="lab">Vault</div><div class="ti">Private cards</div></div></div><div class="qr-tile" style="margin-top:16px">Tap to unlock<br>with your PIN</div><div class="sub">AES-256-GCM encrypted on this device</div></article>';
   if (!html) html = '<article class="wcard locked" style="background:#18181b"><div class="ti">No cards yet</div><div class="qr-tile" style="margin-top:16px">Tap “Add” below</div></article>';
   deck.innerHTML = html;
   $("#dots").innerHTML = cards.map((_, i) => "<i" + (i === state.idx ? ' class="on"' : "") + "></i>").join("");
   $("#list").innerHTML = cards.map((c, i) => {
     const [a, b] = COLORS[c.color % COLORS.length];
-    return '<div class="li" data-i="' + i + '"><div class="sw" style="background:linear-gradient(145deg,' + a + "," + b + ')">' + CARD_TYPES[c.type].emoji + '</div><div class="grow"><div class="nm">' + esc(c.title) + (c.private ? " 🔒" : "") + '</div><div class="ty">' + esc(CARD_TYPES[c.type].label) + " · " + esc(subtitle(c)).slice(0, 60) + "</div></div><span class='dim'>›</span></div>";
+    return '<div class="li" data-i="' + i + '"><div class="sw" style="background:linear-gradient(145deg,' + a + "," + b + ')">' + icon(c.type, 18) + '</div><div class="grow"><div class="nm">' + esc(c.title) + (c.private ? " " + icon("lock", 13) : "") + '</div><div class="ty">' + esc(CARD_TYPES[c.type].label) + " · " + esc(subtitle(c)).slice(0, 60) + "</div></div><span class='dim'>›</span></div>";
   }).join("") || '<p class="muted small">No cards. Add one from the Add tab.</p>';
   ["#showBtn", "#shareBtn", "#moreBtn"].forEach((s) => ($(s).disabled = !cards.length));
 }
@@ -102,7 +103,7 @@ $("#list").addEventListener("click", (e) => {
 let wakeLock = null;
 async function openFull() {
   const c = allCards()[state.idx]; if (!c) return;
-  $("#fullTitle").textContent = CARD_TYPES[c.type].emoji + " " + c.title;
+  $("#fullTitle").textContent = c.title;
   $("#fullQr").innerHTML = qrSvg(c);
   $("#fullSub").textContent = subtitle(c);
   if (!$("#full").open) $("#full").showModal();
@@ -158,7 +159,7 @@ $("#lockBtn").onclick = async () => {
   if (!(await ensurePin())) return;
   if (c.private) { state.priv = state.priv.filter((x) => x.id !== c.id); const { private: _, ...pub } = c; state.cards.push(pub); }
   else { state.cards = state.cards.filter((x) => x.id !== c.id); state.priv.push(c); }
-  saveCards(); await saveVault(); renderWallet(); renderVault(); toast(c.private ? "Moved to public" : "Encrypted 🔒");
+  saveCards(); await saveVault(); renderWallet(); renderVault(); toast(c.private ? "Moved to public" : "Encrypted");
 };
 
 // ---------- PIN ----------
@@ -221,7 +222,7 @@ $("#wipeBtn").onclick = () => { if (!confirm("Erase all cards and the vault from
 
 // ---------- Add / edit ----------
 function renderTypes() {
-  $("#types").innerHTML = Object.entries(CARD_TYPES).map(([k, t]) => '<button type="button" data-t="' + k + '"' + (k === state.formType ? ' class="on"' : "") + "><span>" + t.emoji + "</span>" + esc(t.label) + "</button>").join("");
+  $("#types").innerHTML = Object.entries(CARD_TYPES).map(([k, t]) => '<button type="button" data-t="' + k + '"' + (k === state.formType ? ' class="on"' : "") + "><span>" + icon(k, 16) + "</span>" + esc(t.label) + "</button>").join("");
   $("#swatches").innerHTML = COLORS.map(([a, b], i) => '<button type="button" data-c="' + i + '" style="background:linear-gradient(145deg,' + a + "," + b + ')"' + (i === state.formColor ? ' class="on"' : "") + "></button>").join("");
 }
 function renderFields(data = {}) {

@@ -1,6 +1,6 @@
 // qrpocket service worker — offline-first app shell
-const CACHE = "qrpocket-v1.0.0";
-const ASSETS = ["./","./index.html","./styles.css","./app.js","./src/qr.js","./src/payloads.js","./src/vault.js","./manifest.json","./icon.svg","./icon-maskable.svg"];
+const CACHE = "qrpocket-v1.0.1";
+const ASSETS = ["./","./index.html","./styles.css","./app.js","./src/qr.js","./src/payloads.js","./src/vault.js","./src/icons.js","./manifest.json","./icon.svg","./icon-maskable.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
